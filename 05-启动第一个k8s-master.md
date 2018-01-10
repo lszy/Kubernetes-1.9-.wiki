@@ -167,3 +167,28 @@ subjects:
     kind: User
     name: kubernetes
 ```
+赋予kubelet所在用户组访问API权限
+```
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1beta1
+metadata:
+  name: secret-reader
+rules:
+- apiGroups: [""]
+  resources: ["*"]
+  verbs: ["get", "watch", "list"]
+---
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1beta1
+metadata:
+  name: read-secrets-global
+subjects:
+- kind: Group
+  name: "system:nodes"
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: secret-reader
+  apiGroup: rbac.authorization.k8s.io
+```
+创建CluseRoleBing “read-secrets-global” 并与“system:nodes”组绑定在一起，赋予system:nodes组内所有成员（所有node节点，单个用户名为：“system:node:Node1.k8s.com”）读取全部secrets的权限
