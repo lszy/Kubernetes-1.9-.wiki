@@ -6,6 +6,8 @@
 * etcd3.k8s.com
 # 前提 #
 已经安装docker，并正常运行
+# 注意 #
+本实验中，我们将在masters（etcds）.k8s.com上同时运行flannel和etcd，etcd要在flannel启动前进行相关部署，可以先启动etcd2，etcd3，然后启动etcd1的flanneld，然后启动etcd1的docker，启动etcd1的etcd1 容器部署。然后在在逐一修改etcd2和etcd3
 # 部署 #
 etcd1
 ```docker run -tid -p 2379-2380:2379-2380 \
