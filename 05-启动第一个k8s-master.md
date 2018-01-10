@@ -121,3 +121,49 @@ spec:
       path: /etc/kubernetes/pki/
 ```
 重启kubelet
+
+## 修改与kubelet的相关RBAC  ##
+### 说明 ###
+**下面的配置必须去做，否则我们的node因为权限不足无法创建pod.**
+这里我们需要配置RBAC权限允许kubernetes API server 去接入每个节点的Kubelet API 去检索metrics, logs, 和Pod中运行的命令。<br>
+我们将kubelet 的认证模式设置为webhook（--authorization-mode=webhook），Webhook模式使用SubjectAccessReview API来确定授权<br>
+创建“system:kube-apiserver-to-kubelet” ClusterRole有权限访问Kubelet API，并执行与管理Pod相关最常见的任务：<br>
+创建yaml文件
+```
+apiVersion: rbac.authorization.k8s.io/v1beta1
+kind: ClusterRole
+metadata:
+  annotations:
+    rbac.authorization.kubernetes.io/autoupdate: "true"
+  labels:
+    kubernetes.io/bootstrapping: rbac-defaults
+  name: system:kube-apiserver-to-kubelet
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - nodes/proxy
+      - nodes/stats
+      - nodes/log
+      - nodes/spec
+      - nodes/metrics
+    verbs:
+      - "*"
+```
+Kubernetes API 使用kubernetes用户去访问kubelet，使用由--kubelet-client-certificate标志定义的客户端证书进行身份验证。
+将"system:kube-apiserver-to-kubelet" ClusterRole 绑定到“kubernetes:”用户。
+```
+apiVersion: rbac.authorization.k8s.io/v1beta1
+kind: ClusterRoleBinding
+metadata:
+  name: system:kube-apiserver
+  namespace: ""
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:kube-apiserver-to-kubelet
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: User
+    name: kubernetes
+```
