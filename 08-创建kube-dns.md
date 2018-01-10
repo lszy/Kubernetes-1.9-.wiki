@@ -1,5 +1,7 @@
 # 目的 # 
 创建k8s内部解析用dns
+# 说明 #
+这个文档较老，不过依旧可以使用。后期会更新
 ## 创建kube-dns 的rc和svc，文件为：kube-dns.yaml
 ```
 apiVersion: v1
