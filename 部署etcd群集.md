@@ -65,3 +65,7 @@ etcd -name etcd3 \
 --initial-cluster etcd1=http://etcd1.k8s.com:2380,etcd2=http://etcd2.k8s.com:2380,etcd3=http://etcd3.k8s.com:2380 \
 --initial-cluster-state new
 ```
+验证
+```
+待续
+```
