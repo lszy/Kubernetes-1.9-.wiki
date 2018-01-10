@@ -18,7 +18,7 @@ kubectl config set-context default \
   --user=kube-proxy \
   --kubeconfig=kube-proxy.kubeconfig
 kubectl config use-context default --kubeconfig=kube-proxy.kubeconfig
-
+```
 *创建staticpod文件：kube-proxy.yaml
 ```
 apiVersion: v1
