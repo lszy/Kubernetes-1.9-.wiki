@@ -7,8 +7,9 @@ shell># Shell># vi /etc/sysconfig/docker
 ```
 项|内容|备注
 ----|---|----
-原始|OPTIONS='--selinux-enabled --log-driver=journald --signature-verification=false'|
-修改|OPTIONS='--selinux-enabled --signature-verification=false'|
+原始|OPTIONS='--selinux-enabled --log-driver=journald --signature-verification=false'
+修改|OPTIONS='--selinux-enabled --signature-verification=false'
+
 修改日志配置文件。如没有则创建
 Shell>#vi /etc/docker/daemon.json
 ```
