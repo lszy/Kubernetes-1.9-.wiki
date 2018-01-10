@@ -1,5 +1,82 @@
 # 目的 #
- 启动k8s群集
+ 启动k8s node节点，并且使用staticPod运行kube-proxy
+## 创建kube-proxy ##
+### 生成kubeconfig ### 
+```
+kubectl config set-cluster kubernetes \
+  --certificate-authority=ca.pem \
+  --embed-certs=true \
+  --server=https://master.k8s.com \
+  --kubeconfig=kube-proxy.kubeconfig
+kubectl config set-credentials kube-proxy \
+  --client-certificate=kube-proxy.pem \
+  --client-key=kube-proxy-key.pem \
+  --embed-certs=true \
+  --kubeconfig=kube-proxy.kubeconfig
+kubectl config set-context default \
+  --cluster=kubernetes \
+  --user=kube-proxy \
+  --kubeconfig=kube-proxy.kubeconfig
+kubectl config use-context default --kubeconfig=kube-proxy.kubeconfig
+
+*创建staticpod文件：kube-proxy.yaml
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kube-proxy
+  namespace: kube-system
+  labels:
+    name: kube-proxy
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+  - name: kube-proxy
+    image: hub.k8s.com/google-containers/kube-proxy:v1.9.0
+    command:
+    - kube-proxy
+    - --bind-address=0.0.0.0
+    - --kubeconfig=/var/kube-proxy/kube-proxy.kubeconfig
+    - --hostname-override=Master3.k8s.com
+    - --cluster-cidr=10.254.0.0/16
+    - --proxy-mode=iptables
+    - --masquerade-all
+    - --logtostderr=true
+    - --v=5
+    env:
+    - name: TZ
+      value: UTC-8
+    livenessProbe:
+      httpGet:
+        scheme: HTTP
+        host: 127.0.0.1
+        port: 10256
+        path: /healthz
+      initialDelaySeconds: 15
+      timeoutSeconds: 15
+    securityContext:
+      privileged: true
+    volumeMounts:
+    - name: dbus
+      mountPath: /var/run/dbus
+      readOnly: false
+    - name: config
+      mountPath: /var/kube-proxy
+      readOnly: true
+    ports:
+    - containerPort: 10256
+      protocol: TCP
+  volumes:
+  - name: dbus
+    hostPath:
+      path: /var/run/dbus
+  - name: config
+    hostPath:
+      path: /etc/kubernetes/kube-proxy
+```
+我们将其保存并放入“/etc/kubernetes/kubelet.d/”中
+
 ## 启动第一个node节点 ##
 因为我们的kube-apiserver，kube-controll-manager，kube-scheduler，kube-proxy都是用staticPod运行，所以我们需要启动第一个kubelet。<br>**本实例中使用master1.k8s.com**<br>我们的kubelet配置如下<br>
 * 启动配置文件
