@@ -4,7 +4,7 @@
 我们使用staticPod启动k8s master 的全部组件 
 
 ## 部署 ##
-创建kube-master.yaml，并放到“”
+创建kube-master.yaml，并放到“/etc/kubernetes/kubelet.d/”
 ```
 apiVersion: v1
 kind: Pod
@@ -120,3 +120,4 @@ spec:
     hostPath:
       path: /etc/kubernetes/pki/
 ```
+重启kubelet
